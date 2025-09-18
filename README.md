@@ -5,6 +5,7 @@ A comprehensive demonstration of React Module Federation with React version agno
 ## 🚀 Project Overview
 
 This project demonstrates how to create microfrontends that can work across different React versions, specifically:
+
 - **Federated Module**: React 18 with shareable components
 - **Host App**: React 18 (compatible version)
 - **Host App2**: React 19 (version agnostic with fallback strategy)
@@ -39,22 +40,22 @@ This project demonstrates how to create microfrontends that can work across diff
 
 ### 🔧 **Implemented Strategies**
 
-| Strategy | Status | Description |
-|----------|--------|-------------|
-| **Direct Module Federation** | ✅ Working | Standard Webpack Module Federation |
-| **Error Boundary Pattern** | ✅ Working | Graceful error handling with fallbacks |
-| **Simple Fallback** | ✅ **Recommended** | React 19 compatible fallback components |
-| **Iframe Isolation** | ✅ Working | Complete isolation via iframes |
-| **Web Components** | ⚠️ Experimental | Shadow DOM isolation |
-| **Single-SPA** | ⚠️ Complex | Framework-agnostic microfrontends |
-| **Qiankun** | ⚠️ Complex | Alibaba's microfrontend framework |
-| **Micro-App** | ⚠️ Complex | Tencent's microfrontend framework |
+| Strategy                     | Status             | Description                             |
+| ---------------------------- | ------------------ | --------------------------------------- |
+| **Direct Module Federation** | ✅ Working         | Standard Webpack Module Federation      |
+| **Error Boundary Pattern**   | ✅ Working         | Graceful error handling with fallbacks  |
+| **Simple Fallback**          | ✅ **Recommended** | React 19 compatible fallback components |
+| **Iframe Isolation**         | ✅ Working         | Complete isolation via iframes          |
+| **Web Components**           | ⚠️ Experimental    | Shadow DOM isolation                    |
+| **Single-SPA**               | ⚠️ Complex         | Framework-agnostic microfrontends       |
+| **Qiankun**                  | ⚠️ Complex         | Alibaba's microfrontend framework       |
+| **Micro-App**                | ⚠️ Complex         | Tencent's microfrontend framework       |
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - Docker & Docker Compose
 - npm or yarn
 
@@ -70,7 +71,7 @@ npm run setup
 
 # Or install individually
 cd federated-module && npm install
-cd ../host-app && npm install  
+cd ../host-app && npm install
 cd ../host-app2 && npm install
 ```
 
@@ -111,14 +112,14 @@ The most practical and production-ready approach is the **Simple Fallback Patter
 
 ### Why Simple Fallback?
 
-| Advantage | Description |
-|-----------|-------------|
-| **100% Reliable** | Always works, no version conflicts |
-| **Instant Loading** | No loading delays or errors |
-| **Clear Communication** | Users understand what's happening |
-| **Zero Maintenance** | No complex debugging or error handling |
-| **Production Ready** | Standard approach in production apps |
-| **Zero Dependencies** | Pure React solution |
+| Advantage               | Description                            |
+| ----------------------- | -------------------------------------- |
+| **100% Reliable**       | Always works, no version conflicts     |
+| **Instant Loading**     | No loading delays or errors            |
+| **Clear Communication** | Users understand what's happening      |
+| **Zero Maintenance**    | No complex debugging or error handling |
+| **Production Ready**    | Standard approach in production apps   |
+| **Zero Dependencies**   | Pure React solution                    |
 
 ### Implementation
 
@@ -126,7 +127,7 @@ The most practical and production-ready approach is the **Simple Fallback Patter
 // Simple fallback component
 const SimpleFallbackLoader: React.FC<Props> = ({ componentName, ...props }) => {
   const FallbackComponent = getFallbackComponent(componentName);
-  
+
   return (
     <ComponentContainer>
       <InfoBanner>
@@ -161,12 +162,12 @@ new ModuleFederationPlugin({
     },
     'react-dom': {
       singleton: false,
-      requiredVersion: '^18.0.0 || ^19.0.0', 
+      requiredVersion: '^18.0.0 || ^19.0.0',
       eager: true,
       strictVersion: false,
     },
   },
-})
+});
 ```
 
 ### React Version Agnostic Strategy
@@ -216,14 +217,14 @@ node verify-federation.js
 
 ## 📊 Performance Comparison
 
-| Approach | Reliability | Performance | Complexity | Production Ready |
-|----------|-------------|-------------|------------|------------------|
-| **Simple Fallback** | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ✅ |
-| **Error Boundary** | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐ | ✅ |
-| **Direct Federation** | ⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⚠️ |
-| **Iframe Isolation** | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ✅ |
-| **Web Components** | ⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐ | ⚠️ |
-| **Single-SPA** | ⭐⭐ | ⭐⭐⭐ | ⭐ | ⚠️ |
+| Approach              | Reliability | Performance | Complexity | Production Ready |
+| --------------------- | ----------- | ----------- | ---------- | ---------------- |
+| **Simple Fallback**   | ⭐⭐⭐⭐⭐  | ⭐⭐⭐⭐⭐  | ⭐⭐⭐⭐⭐ | ✅               |
+| **Error Boundary**    | ⭐⭐⭐⭐    | ⭐⭐⭐⭐    | ⭐⭐⭐     | ✅               |
+| **Direct Federation** | ⭐⭐⭐      | ⭐⭐⭐⭐⭐  | ⭐⭐⭐⭐⭐ | ⚠️               |
+| **Iframe Isolation**  | ⭐⭐⭐⭐⭐  | ⭐⭐        | ⭐⭐       | ✅               |
+| **Web Components**    | ⭐⭐⭐      | ⭐⭐⭐      | ⭐⭐       | ⚠️               |
+| **Single-SPA**        | ⭐⭐        | ⭐⭐⭐      | ⭐         | ⚠️               |
 
 ## 🎯 Best Practices
 
@@ -271,6 +272,7 @@ MIT License - see LICENSE file for details
 ## 📞 Support
 
 For questions or issues:
+
 - Create an issue in the repository
 - Check existing documentation
 - Review the implementation examples
