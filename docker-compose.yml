@@ -1,0 +1,44 @@
+services:
+  federated-module:
+    build: ./federated-module
+    ports:
+      - '3001:3001'
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./federated-module:/app
+      - /app/node_modules
+    networks:
+      - microfrontend-network
+
+  host-app:
+    build: ./host-app
+    ports:
+      - '3003:3003'
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./host-app:/app
+      - /app/node_modules
+    depends_on:
+      - federated-module
+    networks:
+      - microfrontend-network
+
+  host-app2:
+    build: ./host-app2
+    ports:
+      - '3002:3002'
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./host-app2:/app
+      - /app/node_modules
+    depends_on:
+      - federated-module
+    networks:
+      - microfrontend-network
+
+networks:
+  microfrontend-network:
+    driver: bridge

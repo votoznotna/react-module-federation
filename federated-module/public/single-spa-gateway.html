@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Single-SPA Microfrontend Gateway</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #f5f5f5;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee;
+      }
+      .component-container {
+        margin: 20px 0;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #fafafa;
+      }
+      .component-title {
+        font-size: 1.2em;
+        font-weight: bold;
+        margin-bottom: 15px;
+        color: #333;
+      }
+      .loading {
+        text-align: center;
+        color: #666;
+        font-style: italic;
+      }
+      .error {
+        color: #e74c3c;
+        background-color: #fdeded;
+        padding: 10px;
+        border-radius: 4px;
+        border: 1px solid #f5c6cb;
+      }
+      .success {
+        color: #27ae60;
+        background-color: #d4edda;
+        padding: 10px;
+        border-radius: 4px;
+        border: 1px solid #c3e6cb;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🚀 Single-SPA Microfrontend Gateway</h1>
+        <p>React 18 Federated Components with Version Isolation</p>
+        <div id="status" class="loading">Initializing Single-SPA...</div>
+      </div>
+
+      <!-- Component Containers -->
+      <div class="component-container">
+        <div class="component-title">User Card Component</div>
+        <div id="user-card-container">
+          <div class="loading">Loading User Card...</div>
+        </div>
+      </div>
+
+      <div class="component-container">
+        <div class="component-title">Weather Widget Component</div>
+        <div id="weather-widget-container">
+          <div class="loading">Loading Weather Widget...</div>
+        </div>
+      </div>
+
+      <div class="component-container">
+        <div class="component-title">Product List Component</div>
+        <div id="product-list-container">
+          <div class="loading">Loading Product List...</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Update status based on URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const component = urlParams.get('component');
+      const statusEl = document.getElementById('status');
+
+      if (component) {
+        statusEl.innerHTML = `<div class="success">✅ Loading component: ${component}</div>`;
+        // Hide other containers
+        const containers = [
+          'user-card-container',
+          'weather-widget-container',
+          'product-list-container',
+        ];
+        containers.forEach((id) => {
+          if (
+            id !==
+            `${component
+              .toLowerCase()
+              .replace(/([A-Z])/g, '-$1')
+              .substring(1)}-container`
+          ) {
+            document.getElementById(id).parentElement.style.display = 'none';
+          }
+        });
+      } else {
+        statusEl.innerHTML =
+          '<div class="success">✅ All components available</div>';
+      }
+
+      // Handle Single-SPA events
+      window.addEventListener('single-spa:before-routing-event', () => {
+        console.log('Single-SPA: Before routing event');
+      });
+
+      window.addEventListener('single-spa:routing-event', () => {
+        console.log('Single-SPA: Routing event completed');
+      });
+
+      // Error handling
+      window.addEventListener('error', (event) => {
+        console.error('Global error:', event.error);
+        if (
+          event.error &&
+          event.error.message.includes('ReactCurrentDispatcher')
+        ) {
+          statusEl.innerHTML =
+            '<div class="error">⚠️ React version conflict detected - using fallback</div>';
+        }
+      });
+    </script>
+
+    <!-- Load Single-SPA configuration -->
+    <script type="module">
+      // Load Single-SPA configuration from the federated module
+      import('http://localhost:3001/remoteEntry.js')
+        .then(() => {
+          return import('federatedModule/single-spa-config');
+        })
+        .catch((error) => {
+          console.error('Failed to load Single-SPA configuration:', error);
+          document.getElementById('status').innerHTML =
+            '<div class="error">❌ Failed to load Single-SPA configuration</div>';
+        });
+    </script>
+  </body>
+</html>

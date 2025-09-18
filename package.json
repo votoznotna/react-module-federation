@@ -1,0 +1,32 @@
+{
+  "name": "microfrontend-module-federation",
+  "version": "1.0.0",
+  "description": "Microfrontend demo with React 18 federated modules and React 19 host app",
+  "scripts": {
+    "install:all": "cd federated-module && npm install && cd ../host-app && npm install && cd ../host-app2 && npm install",
+    "start:federated": "cd federated-module && npm start",
+    "start:host": "cd host-app && npm start",
+    "start:host2": "cd host-app2 && npm start",
+    "start:all": "./dev.sh",
+    "build:all": "cd federated-module && npm run build && cd ../host-app && npm run build && cd ../host-app2 && npm run build",
+    "test:all": "./test-all-apps.sh",
+    "test:compatibility": "./test-react-compatibility.sh",
+    "test:isolation": "./test-version-isolation.sh",
+    "docker:up": "docker-compose up --build",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:dev": "./docker-dev.sh",
+    "docker:build": "./docker-build.sh",
+    "docker:manage": "./docker-manage.sh",
+    "setup": "./setup.sh"
+  },
+  "keywords": [
+    "microfrontend",
+    "module-federation",
+    "react",
+    "webpack",
+    "typescript"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

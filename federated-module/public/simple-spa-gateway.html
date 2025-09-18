@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple SPA Gateway</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #f5f5f5;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee;
+      }
+      .component-container {
+        margin: 20px 0;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #fafafa;
+      }
+      .component-title {
+        font-size: 1.2em;
+        font-weight: bold;
+        margin-bottom: 15px;
+        color: #333;
+      }
+      .loading {
+        text-align: center;
+        color: #666;
+        font-style: italic;
+      }
+      .error {
+        color: #e74c3c;
+        background-color: #fdeded;
+        padding: 10px;
+        border-radius: 4px;
+        border: 1px solid #f5c6cb;
+      }
+      .success {
+        color: #27ae60;
+        background-color: #d4edda;
+        padding: 10px;
+        border-radius: 4px;
+        border: 1px solid #c3e6cb;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🚀 Simple SPA Gateway</h1>
+        <p>Direct Component Loading (No Single-SPA)</p>
+        <div id="status" class="loading">Loading components...</div>
+      </div>
+
+      <!-- Component Containers -->
+      <div class="component-container">
+        <div class="component-title">User Card Component</div>
+        <div id="user-card-container">
+          <div class="loading">Loading User Card...</div>
+        </div>
+      </div>
+
+      <div class="component-container">
+        <div class="component-title">Weather Widget Component</div>
+        <div id="weather-widget-container">
+          <div class="loading">Loading Weather Widget...</div>
+        </div>
+      </div>
+
+      <div class="component-container">
+        <div class="component-title">Product List Component</div>
+        <div id="product-list-container">
+          <div class="loading">Loading Product List...</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Get URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const component = urlParams.get('component');
+      const statusEl = document.getElementById('status');
+
+      // Update status
+      if (component) {
+        statusEl.innerHTML = `<div class="success">✅ Loading component: ${component}</div>`;
+        // Hide other containers
+        const containers = [
+          'user-card-container',
+          'weather-widget-container',
+          'product-list-container',
+        ];
+        containers.forEach((id) => {
+          if (
+            id !==
+            `${component
+              .toLowerCase()
+              .replace(/([A-Z])/g, '-$1')
+              .substring(1)}-container`
+          ) {
+            document.getElementById(id).parentElement.style.display = 'none';
+          }
+        });
+      } else {
+        statusEl.innerHTML =
+          '<div class="success">✅ All components available</div>';
+      }
+
+      // Load components directly
+      async function loadComponent(componentName, containerId) {
+        try {
+          const container = document.getElementById(containerId);
+          if (!container) return;
+
+          // Load the federated module
+          const module = await import('http://localhost:3001/remoteEntry.js');
+          const component = await import(`federatedModule/${componentName}`);
+
+          // Create a React root and render the component
+          const { createRoot } = await import('react-dom/client');
+          const root = createRoot(container);
+
+          // Get props from URL parameters
+          const props = {};
+          urlParams.forEach((value, key) => {
+            if (key !== 'component') {
+              // Try to parse as number, otherwise keep as string
+              props[key] = isNaN(value) ? value : Number(value);
+            }
+          });
+
+          root.render(React.createElement(component.default, props));
+
+          console.log(`✅ ${componentName} loaded successfully`);
+        } catch (error) {
+          console.error(`❌ Failed to load ${componentName}:`, error);
+          const container = document.getElementById(containerId);
+          if (container) {
+            container.innerHTML = `<div class="error">Failed to load ${componentName}: ${error.message}</div>`;
+          }
+        }
+      }
+
+      // Load components based on URL parameter or all components
+      if (component) {
+        const containerId = `${component
+          .toLowerCase()
+          .replace(/([A-Z])/g, '-$1')
+          .substring(1)}-container`;
+        loadComponent(component, containerId);
+      } else {
+        // Load all components
+        loadComponent('UserCard', 'user-card-container');
+        loadComponent('WeatherWidget', 'weather-widget-container');
+        loadComponent('ProductList', 'product-list-container');
+      }
+    </script>
+  </body>
+</html>

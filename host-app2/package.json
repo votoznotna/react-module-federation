@@ -1,0 +1,40 @@
+{
+  "name": "host-app2",
+  "version": "1.0.0",
+  "description": "React 19 Host Application consuming React 18 federated modules",
+  "main": "index.js",
+  "scripts": {
+    "dev": "webpack serve --mode development",
+    "build": "webpack --mode production",
+    "start": "webpack serve --mode development --port 3002"
+  },
+  "dependencies": {
+    "@micro-zoe/micro-app": "^1.0.0-rc.27",
+    "@module-federation/bridge-react": "^0.19.1",
+    "@module-federation/runtime": "^0.19.1",
+    "axios": "^1.6.0",
+    "qiankun": "^2.10.16",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "single-spa": "^6.0.3",
+    "styled-components": "^6.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/styled-components": "^5.1.0",
+    "@webpack-cli/generators": "^3.0.0",
+    "css-loader": "^6.8.0",
+    "html-webpack-plugin": "^5.5.0",
+    "style-loader": "^3.3.0",
+    "ts-loader": "^9.5.0",
+    "typescript": "^5.0.0",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.0",
+    "webpack-dev-server": "^4.15.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
